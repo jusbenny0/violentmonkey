@@ -1,0 +1,25 @@
+name: kontrola
+on: push
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+          fetch-depth: 100
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: package.json
+      - run: pnpm install --frozen-lockfile --ignore-scripts
+      - run: pnpm exec jest test/injected/requests.test.js
+        env: { BABEL_ENV: test, TEST: test }
+      - run: pnpm test
+        if: always()
+      - run: pnpm run lint:js
+        if: always()
+      - run: pnpm build:mv3
+        if: always()
